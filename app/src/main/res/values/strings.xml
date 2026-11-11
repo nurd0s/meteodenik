@@ -1,3 +1,8 @@
 <resources>
     <string name="app_name">MeteoDenik</string>
+    <string name="title_activity_detail_mesta">DetailMestaActivity</string>
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="mesto_nezname">Neznámé město</string>
+    <string name="teplota_nedostupna">Teplota není dostupná</string>
+
 </resources>

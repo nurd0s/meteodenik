@@ -1,5 +1,6 @@
 package cz.utb.meteodenik
 
+import android.util.Log
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -16,6 +17,8 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Log.d("Cyklus", "MainActivity onCreate (savedInstanceState null = ${savedInstanceState == null})")
+
         enableEdgeToEdge()
         setContent {
             MeteoDenikTheme {
@@ -27,6 +30,30 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+    override fun onStart() {
+        super.onStart()
+        Log.d("Cyklus", "MainActivity onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Log.d("Cyklus", "MainActivity onResume")
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d("Cyklus", "MainActivity onPause")
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d("Cyklus", "MainActivity onStop")
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        Log.d("Cyklus", "MainActivity onDestroy (isFinishing = $isFinishing)")
     }
 }
 

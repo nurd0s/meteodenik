@@ -9,4 +9,14 @@
         <item quantity="one">My cities — %1$d record</item>
         <item quantity="other">My cities — %1$d records</item>
     </plurals>
+
+    <string name="poloha_povolena">Location access granted</string>
+    <string name="poloha_nastaveni_info">Location access is disabled. Check the app settings.</string>
+    <string name="poloha_otevrit_nastaveni">Open Settings</string>
+    <string name="poloha_zamitnuta">Location access was denied. It helps determine the local weather.</string>
+    <string name="poloha_nepozadana">Location permission has not been requested yet.</string>
+    <string name="poloha_pozadat">Request location access</string>
+    <string name="detail_mesta_format">City: %1$s, temperature: %2$.1f °C</string>
+    <string name="poloha_souradnice">Coordinates: %1$.5f, %2$.5f</string>
+    <string name="poloha_nedostupna">Location is not available yet.</string>
 </resources>

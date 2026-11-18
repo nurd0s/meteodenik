@@ -113,5 +113,6 @@ fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
                 )
             }
         }
+        PolohaKarta()
     }
 }

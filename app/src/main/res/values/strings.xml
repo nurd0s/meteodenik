@@ -11,4 +11,14 @@
         <item quantity="many">Moje města — %1$d záznamu</item>
         <item quantity="other">Moje města — %1$d záznamů</item>
     </plurals>
+
+    <string name="poloha_povolena">Poloha je povolena</string>
+    <string name="poloha_nastaveni_info">Přístup k poloze není povolen. Zkontrolujte nastavení aplikace.</string>
+    <string name="poloha_otevrit_nastaveni">Otevřít nastavení</string>
+    <string name="poloha_zamitnuta">Přístup byl zamítnut. Poloha pomáhá určit místní počasí.</string>
+    <string name="poloha_nepozadana">Aplikace zatím nepožádala o polohu.</string>
+    <string name="poloha_pozadat">Požádat o polohu</string>
+    <string name="detail_mesta_format">Město: %1$s, teplota: %2$.1f °C</string>
+    <string name="poloha_souradnice">Souřadnice: %1$.5f, %2$.5f</string>
+    <string name="poloha_nedostupna">Poloha zatím není dostupná.</string>
 </resources>

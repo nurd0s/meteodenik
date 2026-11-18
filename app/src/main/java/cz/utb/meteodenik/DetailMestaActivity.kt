@@ -75,13 +75,16 @@ fun DetailObrazovka(mesto: String, teplota: Double) {
                 .padding(padding)
                 .padding(16.dp)
         ) {
-            Text(text = mesto)
 
             Text(
                 text = if (teplota.isNaN()) {
-                    stringResource(R.string.teplota_nedostupna)
+                    "$mesto — ${stringResource(R.string.teplota_nedostupna)}"
                 } else {
-                    stringResource(R.string.teplota_format, teplota)
+                    stringResource(
+                        R.string.detail_mesta_format,
+                        mesto,
+                        teplota
+                    )
                 }
             )
 

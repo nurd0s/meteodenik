@@ -1,0 +1,12 @@
+
+<resources>
+    <string name="app_name">MeteoDenik</string>
+    <string name="teplota_format">%1$.1f °C</string>
+    <string name="mesto_nezname">Unknown city</string>
+    <string name="teplota_nedostupna">Temperature unavailable</string>
+
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">My cities — %1$d record</item>
+        <item quantity="other">My cities — %1$d records</item>
+    </plurals>
+</resources>

@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.unit.dp
 import cz.utb.meteodenik.model.UKAZKOVA_MESTA
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
@@ -70,10 +71,16 @@ fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
     val context = LocalContext.current
 
     Column(modifier = modifier) {
+
         Text(
-            text = stringResource(R.string.app_name),
+            text = pluralStringResource(
+                R.plurals.pocet_zaznamu,
+                UKAZKOVA_MESTA.size,
+                UKAZKOVA_MESTA.size
+            ),
             modifier = Modifier.padding(16.dp)
         )
+
 
         UKAZKOVA_MESTA.forEach { mesto ->
             Column(

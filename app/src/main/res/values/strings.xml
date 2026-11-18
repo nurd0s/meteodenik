@@ -5,4 +5,10 @@
     <string name="mesto_nezname">Neznámé město</string>
     <string name="teplota_nedostupna">Teplota není dostupná</string>
 
+    <plurals name="pocet_zaznamu">
+        <item quantity="one">Moje města — %1$d záznam</item>
+        <item quantity="few">Moje města — %1$d záznamy</item>
+        <item quantity="many">Moje města — %1$d záznamu</item>
+        <item quantity="other">Moje města — %1$d záznamů</item>
+    </plurals>
 </resources>

@@ -16,8 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -133,8 +131,8 @@ fun SeznamMestObsah(
     onNovyNazevChange: (String) -> Unit,
     onPridatMesto: () -> Unit,
     onSmazatMesto: (Int) -> Unit,
-    dolniObsah: @Composable () -> Unit = {},
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    dolniObsah: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
 

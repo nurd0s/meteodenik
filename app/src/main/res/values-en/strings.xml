@@ -19,4 +19,6 @@
     <string name="detail_mesta_format">City: %1$s, temperature: %2$.1f °C</string>
     <string name="poloha_souradnice">Coordinates: %1$.5f, %2$.5f</string>
     <string name="poloha_nedostupna">Location is not available yet.</string>
+    <string name="vizitka_avatar_popis">Avatar of %1$s</string>
+    <string name="vizitka_email_popis">Email: %1$s</string>
 </resources>

@@ -21,4 +21,5 @@
     <string name="poloha_nedostupna">Location is not available yet.</string>
     <string name="vizitka_avatar_popis">Avatar of %1$s</string>
     <string name="vizitka_email_popis">Email: %1$s</string>
+    <string name="title_activity_detail_mesta">DetailMestaActivity</string>
 </resources>

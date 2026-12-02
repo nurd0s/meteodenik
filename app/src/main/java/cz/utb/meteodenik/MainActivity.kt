@@ -22,7 +22,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,6 +38,7 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import androidx.compose.material3.TextButton
 import android.content.res.Configuration
 import androidx.compose.ui.tooling.preview.Preview
+import cz.utb.meteodenik.ui.MestaViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -85,36 +87,32 @@ class MainActivity : ComponentActivity() {
 // ---------------------------------------------------------------------------
 // JEDINÁ stavová funkce: remember / mutableStateOf smí být jen tady
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Stavová obálka: bere stav z ViewModelu a posílá mu události
+// ---------------------------------------------------------------------------
 @Composable
-fun SeznamMestObrazovka(modifier: Modifier = Modifier) {
-    var mesta by remember { mutableStateOf(UKAZKOVA_MESTA) }
+fun SeznamMestObrazovka(
+    modifier: Modifier = Modifier,
+    viewModel: MestaViewModel = viewModel()
+) {
+    val stav by viewModel.uiState.collectAsStateWithLifecycle()
+
+    // Rozepsaný text je čistě stav UI (ne data aplikace), proto zůstává tady v rememberSaveable.
     var novyNazev by rememberSaveable { mutableStateOf("") }
-    var jeChyba by rememberSaveable { mutableStateOf(false) }
 
     SeznamMestObsah(
-        mesta = mesta,
+        mesta = stav.mesta,
         novyNazev = novyNazev,
-        jeChyba = jeChyba,
+        jeChyba = stav.jeChyba,
         onNovyNazevChange = {
             novyNazev = it
-            jeChyba = false // chyba zmizí, jakmile uživatel text upraví
+            viewModel.zrusitChybu()
         },
         onPridatMesto = {
-            val nazev = novyNazev.trim()
-            val jeDuplikat = mesta.any { it.nazev.trim().equals(nazev, ignoreCase = true) }
-            if (nazev.isNotEmpty()) {
-                if (jeDuplikat) {
-                    jeChyba = true
-                } else {
-                    val noveId = (mesta.maxOfOrNull { it.id } ?: 0) + 1
-                    // teplota 0.0 je dočasná, protože Mesto vyžaduje číslo
-                    mesta = mesta + Mesto(id = noveId, nazev = nazev, teplota = 0.0)
-                    novyNazev = ""
-                }
-            }
+            // pole vymažeme jen tehdy, když se město opravdu přidalo
+            if (viewModel.pridatMesto(novyNazev)) novyNazev = ""
         },
-        // nový seznam přes filterNot, starý se nikdy nemění
-        onSmazatMesto = { id -> mesta = mesta.filterNot { it.id == id } },
+        onSmazatMesto = viewModel::smazatMesto,
         dolniObsah = { PolohaKarta() },
         modifier = modifier
     )

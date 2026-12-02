@@ -2,11 +2,14 @@ package cz.utb.meteodenik.ui
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import cz.utb.meteodenik.data.MestaZdroj
 import cz.utb.meteodenik.model.Mesto
-import cz.utb.meteodenik.model.UKAZKOVA_MESTA
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 /** Celý stav obrazovky v jednom neměnném objektu. */
@@ -17,42 +20,32 @@ data class MestaUiState(
 
 class MestaViewModel : ViewModel() {
 
-    // zapisovat smí jen ViewModel; ven jde jen read-only verze
-    private val _uiState = MutableStateFlow(MestaUiState(mesta = UKAZKOVA_MESTA))
-    val uiState: StateFlow<MestaUiState> = _uiState.asStateFlow()
+    // chyba duplikátu je stav obrazovky, města jsou ve sdíleném zdroji
+    private val _jeChyba = MutableStateFlow(false)
+
+    val uiState: StateFlow<MestaUiState> =
+        combine(MestaZdroj.mesta, _jeChyba) { mesta, jeChyba ->
+            MestaUiState(mesta = mesta, jeChyba = jeChyba)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = MestaUiState(mesta = MestaZdroj.mesta.value),
+        )
 
     /** Vrací true, když se město opravdu přidalo (obrazovka podle toho smaže pole). */
     fun pridatMesto(nazev: String): Boolean {
-        val cisty = nazev.trim()
-        if (cisty.isEmpty()) return false // prázdný vstup ignorujeme
-
-        val aktualni = _uiState.value
-        val jeDuplikat = aktualni.mesta.any { it.nazev.trim().equals(cisty, ignoreCase = true) }
-        if (jeDuplikat) {
-            _uiState.update { it.copy(jeChyba = true) }
-            return false
-        }
-
-        val noveId = (aktualni.mesta.maxOfOrNull { it.id } ?: 0) + 1
-        _uiState.update {
-            it.copy(
-                mesta = it.mesta + Mesto(id = noveId, nazev = cisty, teplota = 0.0),
-                jeChyba = false,
-            )
-        }
-        return true
+        if (nazev.isBlank()) return false // prázdný vstup ignorujeme
+        val pridano = MestaZdroj.pridej(nazev)
+        _jeChyba.value = !pridano // false z pridej() u neprázdného názvu = duplikát
+        return pridano
     }
 
     fun smazatMesto(id: Int) {
-        _uiState.update { stav ->
-            stav.copy(mesta = stav.mesta.filterNot { it.id == id })
-        }
+        MestaZdroj.smaz(id)
     }
 
     fun zrusitChybu() {
-        if (_uiState.value.jeChyba) {
-            _uiState.update { it.copy(jeChyba = false) }
-        }
+        _jeChyba.update { false }
     }
 
     // log pro test rotace: při otočení displeje se NESMÍ objevit

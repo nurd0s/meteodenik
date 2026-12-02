@@ -28,4 +28,5 @@
     <string name="mesto_duplikat">Toto město už v seznamu je</string>
     <string name="mesto_smazat_popis">Smazat město %1$s</string>
     <string name="mesto_smazat">Smazat</string>
+    <string name="detail_zpet">Zpět</string>
 </resources>

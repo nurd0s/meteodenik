@@ -27,4 +27,5 @@
     <string name="mesto_duplikat">This city is already in the list</string>
     <string name="mesto_smazat_popis">Delete city %1$s</string>
     <string name="mesto_smazat">Delete</string>
+    <string name="detail_zpet">Back</string>
 </resources>

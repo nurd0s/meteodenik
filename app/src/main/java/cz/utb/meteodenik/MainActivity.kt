@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -31,10 +33,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
+import cz.utb.meteodenik.model.MeteoZaznam
+import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.model.UKAZKOVA_MESTA
 import cz.utb.meteodenik.navigace.MeteoDenikNavHost
 import cz.utb.meteodenik.ui.MestaViewModel
+import cz.utb.meteodenik.ui.StavNacitani
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 
 class MainActivity : ComponentActivity() {
@@ -93,6 +99,8 @@ fun SeznamMestObrazovka(
 
     SeznamMestObsah(
         mesta = stav.mesta,
+        pocasi = stav.pocasi,
+        nacitani = stav.nacitani,
         novyNazev = novyNazev,
         jeChyba = stav.jeChyba,
         onNovyNazevChange = {
@@ -105,6 +113,7 @@ fun SeznamMestObrazovka(
         },
         onSmazatMesto = viewModel::smazatMesto,
         onOtevritDetail = onOtevritDetail,
+        onZkusitZnovu = viewModel::nacistPocasi,
         dolniObsah = { PolohaKarta() },
         modifier = modifier
     )
@@ -116,12 +125,15 @@ fun SeznamMestObrazovka(
 @Composable
 fun SeznamMestObsah(
     mesta: List<Mesto>,
+    pocasi: Map<Int, MeteoZaznam>,
+    nacitani: StavNacitani,
     novyNazev: String,
     jeChyba: Boolean,
     onNovyNazevChange: (String) -> Unit,
     onPridatMesto: () -> Unit,
     onSmazatMesto: (Int) -> Unit,
     onOtevritDetail: (Int) -> Unit,
+    onZkusitZnovu: () -> Unit,
     modifier: Modifier = Modifier,
     dolniObsah: @Composable () -> Unit = {}
 ) {
@@ -132,6 +144,11 @@ fun SeznamMestObsah(
             onNazevChange = onNovyNazevChange,
             onPridat = onPridatMesto,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+
+        StavNacitaniPanel(
+            nacitani = nacitani,
+            onZkusitZnovu = onZkusitZnovu
         )
 
         Text(
@@ -147,6 +164,7 @@ fun SeznamMestObsah(
             items(items = mesta, key = { it.id }) { mesto ->
                 MestoRadek(
                     mesto = mesto,
+                    zaznam = pocasi[mesto.id],
                     onOtevrit = { onOtevritDetail(mesto.id) },
                     onSmazat = { onSmazatMesto(mesto.id) }
                 )
@@ -156,9 +174,50 @@ fun SeznamMestObsah(
     }
 }
 
+/** Tři stavy: indikátor načítání, nic (hotovo), chyba s tlačítkem. Seznam pod ním zůstává. */
+@Composable
+fun StavNacitaniPanel(
+    nacitani: StavNacitani,
+    onZkusitZnovu: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    when (nacitani) {
+        StavNacitani.Nacita -> Column(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            Text(
+                text = stringResource(R.string.nacitam_pocasi),
+                modifier = Modifier.padding(top = 4.dp)
+            )
+        }
+
+        StavNacitani.Hotovo -> Unit
+
+        is StavNacitani.Chyba -> Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(nacitani.duvod.textProUzivatele()),
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(onClick = onZkusitZnovu) {
+                Text(stringResource(R.string.zkusit_znovu))
+            }
+        }
+    }
+}
+
 @Composable
 fun MestoRadek(
     mesto: Mesto,
+    zaznam: MeteoZaznam?,
     onOtevrit: () -> Unit,
     onSmazat: () -> Unit,
     modifier: Modifier = Modifier
@@ -174,7 +233,17 @@ fun MestoRadek(
                 .padding(16.dp)
         ) {
             Text(text = mesto.nazev)
-            Text(text = stringResource(R.string.teplota_format, mesto.teplota))
+            Text(
+                text = if (zaznam != null) {
+                    stringResource(
+                        R.string.pocasi_radek,
+                        zaznam.teplotaC,
+                        stringResource(zaznam.stav.popisId)
+                    )
+                } else {
+                    stringResource(R.string.pocasi_nenacteno)
+                }
+            )
         }
         TextButton(onClick = onSmazat) {
             Text(stringResource(R.string.mesto_smazat))
@@ -219,14 +288,40 @@ fun PridatMestoRadek(
 }
 
 // ---------------------------------------------------------------------------
-// Náhledy: světlý, tmavý, prázdný seznam, chyba duplikátu
+// Náhledy
 // ---------------------------------------------------------------------------
+private val UKAZKOVE_POCASI = mapOf(
+    1 to MeteoZaznam(0.5, 94, 13.7, "18:15", StavPocasi.SNIH),
+    2 to MeteoZaznam(2.1, 88, 9.0, "18:15", StavPocasi.ZATAZENO),
+    3 to MeteoZaznam(-1.3, 91, 5.4, "18:15", StavPocasi.MLHA),
+)
+
+@Composable
+private fun UkazkaSeznam(
+    mesta: List<Mesto> = UKAZKOVA_MESTA,
+    pocasi: Map<Int, MeteoZaznam> = UKAZKOVE_POCASI,
+    nacitani: StavNacitani = StavNacitani.Hotovo,
+    novyNazev: String = "",
+    jeChyba: Boolean = false
+) {
+    SeznamMestObsah(
+        mesta = mesta,
+        pocasi = pocasi,
+        nacitani = nacitani,
+        novyNazev = novyNazev,
+        jeChyba = jeChyba,
+        onNovyNazevChange = {},
+        onPridatMesto = {},
+        onSmazatMesto = {},
+        onOtevritDetail = {},
+        onZkusitZnovu = {}
+    )
+}
+
 @Preview(name = "Světlý", showBackground = true)
 @Composable
 private fun SeznamMestSvetlyPreview() {
-    MeteoDenikTheme(darkTheme = false) {
-        SeznamMestObsah(UKAZKOVA_MESTA, "", false, {}, {}, {}, {})
-    }
+    MeteoDenikTheme(darkTheme = false) { UkazkaSeznam() }
 }
 
 @Preview(
@@ -236,8 +331,22 @@ private fun SeznamMestSvetlyPreview() {
 )
 @Composable
 private fun SeznamMestTmavyPreview() {
-    MeteoDenikTheme(darkTheme = true) {
-        SeznamMestObsah(UKAZKOVA_MESTA, "", false, {}, {}, {}, {})
+    MeteoDenikTheme(darkTheme = true) { UkazkaSeznam() }
+}
+
+@Preview(name = "Načítání", showBackground = true)
+@Composable
+private fun SeznamMestNacitaniPreview() {
+    MeteoDenikTheme(darkTheme = false) {
+        UkazkaSeznam(pocasi = emptyMap(), nacitani = StavNacitani.Nacita)
+    }
+}
+
+@Preview(name = "Chyba sítě (data zůstávají)", showBackground = true)
+@Composable
+private fun SeznamMestChybaSitePreview() {
+    MeteoDenikTheme(darkTheme = false) {
+        UkazkaSeznam(nacitani = StavNacitani.Chyba(DuvodSelhani.BEZ_PRIPOJENI))
     }
 }
 
@@ -245,14 +354,14 @@ private fun SeznamMestTmavyPreview() {
 @Composable
 private fun SeznamMestPrazdnyPreview() {
     MeteoDenikTheme(darkTheme = false) {
-        SeznamMestObsah(emptyList(), "", false, {}, {}, {}, {})
+        UkazkaSeznam(mesta = emptyList(), pocasi = emptyMap())
     }
 }
 
 @Preview(name = "Chyba duplikátu", showBackground = true)
 @Composable
-private fun SeznamMestChybaPreview() {
+private fun SeznamMestChybaDuplikatuPreview() {
     MeteoDenikTheme(darkTheme = false) {
-        SeznamMestObsah(UKAZKOVA_MESTA, "brno", true, {}, {}, {}, {})
+        UkazkaSeznam(novyNazev = "brno", jeChyba = true)
     }
 }

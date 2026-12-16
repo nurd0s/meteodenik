@@ -24,13 +24,14 @@ import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.model.StavPocasi
 import cz.utb.meteodenik.ui.StavNacitani
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
+import androidx.hilt.navigation.compose.hiltViewModel
 
 // Stavová obálka: bere stav z ViewModelu. Žádný navController, jen lambda onZpet.
 @Composable
 fun DetailObrazovka(
     onZpet: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DetailViewModel = viewModel()
+    viewModel: DetailViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
     DetailObsah(

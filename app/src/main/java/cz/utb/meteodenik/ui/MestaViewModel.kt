@@ -4,16 +4,18 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.DuvodSelhani
-import cz.utb.meteodenik.data.MestaZdroj
+import cz.utb.meteodenik.data.MestaRepository
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.Repozitare
 import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
+import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,8 +35,10 @@ data class MestaUiState(
     val nacitani: StavNacitani = StavNacitani.Nacita,
 )
 
-class MestaViewModel(
-    private val meteo: MeteoRepository = Repozitare.meteo
+@HiltViewModel
+class MestaViewModel @Inject constructor(
+    private val mestaRepo: MestaRepository,
+    private val meteo: MeteoRepository,
 ) : ViewModel() {
 
     private val _jeChyba = MutableStateFlow(false)
@@ -42,12 +46,12 @@ class MestaViewModel(
     private val _nacitani = MutableStateFlow<StavNacitani>(StavNacitani.Nacita)
 
     val uiState: StateFlow<MestaUiState> =
-        combine(MestaZdroj.mesta, _jeChyba, _pocasi, _nacitani) { mesta, jeChyba, pocasi, nacitani ->
+        combine(mestaRepo.mesta, _jeChyba, _pocasi, _nacitani) { mesta, jeChyba, pocasi, nacitani ->
             MestaUiState(mesta = mesta, jeChyba = jeChyba, pocasi = pocasi, nacitani = nacitani)
         }.stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = MestaUiState(mesta = MestaZdroj.mesta.value),
+            initialValue = MestaUiState(),
         )
 
     init {
@@ -60,8 +64,8 @@ class MestaViewModel(
             _nacitani.value = StavNacitani.Nacita
             var prvniChyba: DuvodSelhani? = null
 
-            // jen města se souřadnicemi se dají dotázat
-            val mesta = MestaZdroj.mesta.value.filter { it.sirka != null && it.delka != null }
+            // jen města se souřadnicemi se dají dotázat; seznam čteme z databáze
+            val mesta = mestaRepo.mesta.first().filter { it.sirka != null && it.delka != null }
             for (mesto in mesta) {
                 when (val vysledek = meteo.aktualni(mesto)) {
                     is VysledekSite.Uspech ->
@@ -76,16 +80,21 @@ class MestaViewModel(
         }
     }
 
-    /** Vrací true, když se město opravdu přidalo (obrazovka podle toho smaže pole). */
+    /** Vrací true, když se město přidává (obrazovka podle toho smaže pole). */
     fun pridatMesto(nazev: String): Boolean {
-        if (nazev.isBlank()) return false
-        val pridano = MestaZdroj.pridej(nazev)
-        _jeChyba.value = !pridano
-        return pridano
+        val cisty = nazev.trim()
+        if (cisty.isBlank()) return false
+
+        val uzExistuje = uiState.value.mesta.any { it.nazev.equals(cisty, ignoreCase = true) }
+        _jeChyba.value = uzExistuje
+        if (uzExistuje) return false
+
+        viewModelScope.launch { mestaRepo.pridej(cisty) }
+        return true
     }
 
     fun smazatMesto(id: Int) {
-        MestaZdroj.smaz(id)
+        viewModelScope.launch { mestaRepo.smaz(id) }
     }
 
     fun zrusitChybu() {

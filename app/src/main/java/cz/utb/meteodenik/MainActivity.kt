@@ -43,6 +43,7 @@ import cz.utb.meteodenik.ui.MestaViewModel
 import cz.utb.meteodenik.ui.StavNacitani
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.hilt.navigation.compose.hiltViewModel
 
 
 @AndroidEntryPoint
@@ -93,7 +94,7 @@ class MainActivity : ComponentActivity() {
 fun SeznamMestObrazovka(
     onOtevritDetail: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: MestaViewModel = viewModel()
+    viewModel: MestaViewModel = hiltViewModel()
 ) {
     val stav by viewModel.uiState.collectAsStateWithLifecycle()
 

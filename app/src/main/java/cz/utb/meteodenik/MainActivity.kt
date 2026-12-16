@@ -42,7 +42,10 @@ import cz.utb.meteodenik.navigace.MeteoDenikNavHost
 import cz.utb.meteodenik.ui.MestaViewModel
 import cz.utb.meteodenik.ui.StavNacitani
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {

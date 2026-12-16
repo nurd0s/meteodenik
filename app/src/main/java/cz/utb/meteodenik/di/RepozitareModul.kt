@@ -7,6 +7,7 @@ import cz.utb.meteodenik.data.MeteoRepository
 import cz.utb.meteodenik.data.MeteoRepositoryImpl
 import cz.utb.meteodenik.data.Sit
 import cz.utb.meteodenik.data.db.MestoDao
+import cz.utb.meteodenik.data.db.PocasiDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,7 +24,8 @@ object RepozitareModul {
 
     @Provides
     @Singleton
-    fun meteoRepository(api: MeteoApi): MeteoRepository = MeteoRepositoryImpl(api)
+    fun meteoRepository(api: MeteoApi, dao: PocasiDao): MeteoRepository =
+        MeteoRepositoryImpl(api, dao)
 
     @Provides
     @Singleton

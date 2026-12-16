@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import cz.utb.meteodenik.data.MestaRepository
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import cz.utb.meteodenik.navigace.Detail
@@ -14,9 +13,10 @@ import cz.utb.meteodenik.ui.StavNacitani
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** mesto == null znamená, že město s tímto id neexistuje. */
@@ -36,31 +36,33 @@ class DetailViewModel @Inject constructor(
     // id z navigační trasy; SavedStateHandle ho přežije i zabití procesu
     private val mestoId: Int = savedStateHandle.toRoute<Detail>().mestoId
 
-    private val _uiState = MutableStateFlow(DetailUiState())
-    val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
+    private val _mesto = MutableStateFlow<Mesto?>(null)
+    private val _nacitani = MutableStateFlow<StavNacitani>(StavNacitani.Nacita)
+
+    // počasí jen čteme z databáze: otevření detailu nevytváří žádný síťový požadavek
+    val uiState: StateFlow<DetailUiState> =
+        combine(_mesto, meteo.pocasiMesta(mestoId), _nacitani) { mesto, zaznam, nacitani ->
+            DetailUiState(mesto = mesto, zaznam = zaznam, nacitani = nacitani)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = DetailUiState(),
+        )
 
     init {
-        nacist()
+        viewModelScope.launch {
+            _mesto.value = mestaRepo.podleId(mestoId)
+            _nacitani.value = StavNacitani.Hotovo
+        }
     }
 
+    /** Tlačítko "Zkusit znovu": jediné místo, kde detail sahá na síť. */
     fun nacist() {
+        val mesto = _mesto.value ?: return
         viewModelScope.launch {
-            _uiState.update { it.copy(nacitani = StavNacitani.Nacita) }
-
-            // město čteme z databáze (suspend), proto až tady v coroutine
-            val mesto = _uiState.value.mesto ?: mestaRepo.podleId(mestoId)
-            if (mesto == null) {
-                _uiState.update { it.copy(mesto = null, nacitani = StavNacitani.Hotovo) }
-                return@launch
-            }
-            _uiState.update { it.copy(mesto = mesto) }
-
-            when (val vysledek = meteo.aktualni(mesto)) {
-                is VysledekSite.Uspech ->
-                    _uiState.update { it.copy(zaznam = vysledek.data, nacitani = StavNacitani.Hotovo) }
-                is VysledekSite.Chyba ->
-                    _uiState.update { it.copy(nacitani = StavNacitani.Chyba(vysledek.duvod)) }
-            }
+            _nacitani.value = StavNacitani.Nacita
+            val duvod = meteo.obnov(mesto)
+            _nacitani.value = duvod?.let { StavNacitani.Chyba(it) } ?: StavNacitani.Hotovo
         }
     }
 }

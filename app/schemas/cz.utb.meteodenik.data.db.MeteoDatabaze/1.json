@@ -1,0 +1,58 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 1,
+    "identityHash": "52444f2ff10d6924126e0e869212c5b4",
+    "entities": [
+      {
+        "tableName": "mesta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nazev` TEXT NOT NULL COLLATE NOCASE, `sirka` REAL, `delka` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nazev",
+            "columnName": "nazev",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sirka",
+            "columnName": "sirka",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "delka",
+            "columnName": "delka",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mesta_nazev",
+            "unique": true,
+            "columnNames": [
+              "nazev"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_mesta_nazev` ON `${TABLE_NAME}` (`nazev`)"
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '52444f2ff10d6924126e0e869212c5b4')"
+    ]
+  }
+}

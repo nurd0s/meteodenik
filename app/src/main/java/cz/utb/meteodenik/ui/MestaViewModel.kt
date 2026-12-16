@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.data.MestaRepository
 import cz.utb.meteodenik.data.MeteoRepository
-import cz.utb.meteodenik.data.VysledekSite
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -42,11 +41,11 @@ class MestaViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val _jeChyba = MutableStateFlow(false)
-    private val _pocasi = MutableStateFlow<Map<Int, MeteoZaznam>>(emptyMap())
     private val _nacitani = MutableStateFlow<StavNacitani>(StavNacitani.Nacita)
 
+    // města i počasí přicházejí z databáze, ve stavu zůstává jen to, co z ní nejde přečíst
     val uiState: StateFlow<MestaUiState> =
-        combine(mestaRepo.mesta, _jeChyba, _pocasi, _nacitani) { mesta, jeChyba, pocasi, nacitani ->
+        combine(mestaRepo.mesta, meteo.vsechna(), _jeChyba, _nacitani) { mesta, pocasi, jeChyba, nacitani ->
             MestaUiState(mesta = mesta, jeChyba = jeChyba, pocasi = pocasi, nacitani = nacitani)
         }.stateIn(
             scope = viewModelScope,
@@ -58,24 +57,18 @@ class MestaViewModel @Inject constructor(
         nacistPocasi()
     }
 
-    /** Stáhne počasí. Co už je v paměti repozitáře, se znovu nestahuje. */
+    /** Obnoví počasí ze sítě. Uložená data zůstávají vidět i při chybě. */
     fun nacistPocasi() {
         viewModelScope.launch {
             _nacitani.value = StavNacitani.Nacita
             var prvniChyba: DuvodSelhani? = null
 
-            // jen města se souřadnicemi se dají dotázat; seznam čteme z databáze
             val mesta = mestaRepo.mesta.first().filter { it.sirka != null && it.delka != null }
             for (mesto in mesta) {
-                when (val vysledek = meteo.aktualni(mesto)) {
-                    is VysledekSite.Uspech ->
-                        _pocasi.update { it + (mesto.id to vysledek.data) }
-                    is VysledekSite.Chyba ->
-                        if (prvniChyba == null) prvniChyba = vysledek.duvod
-                }
+                val duvod = meteo.obnov(mesto)
+                if (duvod != null && prvniChyba == null) prvniChyba = duvod
             }
 
-            // data zůstávají v _pocasi, mění se jen stav načítání
             _nacitani.value = prvniChyba?.let { StavNacitani.Chyba(it) } ?: StavNacitani.Hotovo
         }
     }

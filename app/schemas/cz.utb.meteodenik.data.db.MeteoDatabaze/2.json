@@ -1,0 +1,106 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "a4677f886e1986e964a8a689b1450bde",
+    "entities": [
+      {
+        "tableName": "mesta",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `nazev` TEXT NOT NULL COLLATE NOCASE, `sirka` REAL, `delka` REAL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "nazev",
+            "columnName": "nazev",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sirka",
+            "columnName": "sirka",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "delka",
+            "columnName": "delka",
+            "affinity": "REAL"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_mesta_nazev",
+            "unique": true,
+            "columnNames": [
+              "nazev"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_mesta_nazev` ON `${TABLE_NAME}` (`nazev`)"
+          }
+        ]
+      },
+      {
+        "tableName": "pocasi",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`mesto_id` INTEGER NOT NULL, `teplota_c` REAL NOT NULL, `vlhkost_procent` INTEGER NOT NULL, `vitr_kmh` REAL NOT NULL, `cas_mereni` TEXT NOT NULL, `stav` TEXT NOT NULL, PRIMARY KEY(`mesto_id`))",
+        "fields": [
+          {
+            "fieldPath": "mestoId",
+            "columnName": "mesto_id",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "teplotaC",
+            "columnName": "teplota_c",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vlhkostProcent",
+            "columnName": "vlhkost_procent",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "vitrKmH",
+            "columnName": "vitr_kmh",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "casMereni",
+            "columnName": "cas_mereni",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stav",
+            "columnName": "stav",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "mesto_id"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a4677f886e1986e964a8a689b1450bde')"
+    ]
+  }
+}

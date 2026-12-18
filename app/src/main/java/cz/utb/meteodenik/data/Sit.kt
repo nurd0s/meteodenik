@@ -21,6 +21,16 @@ object Sit {
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .apply {
+            // 13.2: cvičný klíč z BuildConfig (Open-Meteo ho nevyžaduje, hlavička se ignoruje)
+            if (BuildConfig.METEO_API_KLIC.isNotBlank()) {
+                addInterceptor { retez ->
+                    retez.proceed(
+                        retez.request().newBuilder()
+                            .header("X-Api-Key", BuildConfig.METEO_API_KLIC)
+                            .build()
+                    )
+                }
+            }
             // log požadavků jen v debug sestavení (uvidíš ho v Logcatu)
             if (BuildConfig.DEBUG) {
                 addInterceptor(

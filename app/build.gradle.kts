@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,12 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// 13.2: klíč se čte z local.properties (v kořeni projektu, mimo Git)
+val localProps = Properties()
+val localFile = rootProject.file("local.properties")
+if (localFile.exists()) localFile.inputStream().use { localProps.load(it) }
+val meteoKlic: String = localProps.getProperty("meteoApiKlic", "") // prázdný fallback, build nespadne
 
 android {
     namespace = "cz.utb.meteodenik"
@@ -20,6 +28,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "METEO_API_KLIC", "\"$meteoKlic\"")
     }
 
     buildTypes {
@@ -78,9 +88,8 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
     ksp(libs.androidx.hilt.compiler)
-
-
 }
+
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }

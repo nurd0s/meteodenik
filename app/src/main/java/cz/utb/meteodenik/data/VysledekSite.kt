@@ -2,6 +2,7 @@ package cz.utb.meteodenik.data
 
 import android.util.Log
 import androidx.annotation.StringRes
+import cz.utb.meteodenik.BuildConfig
 import cz.utb.meteodenik.R
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
@@ -66,7 +67,10 @@ suspend fun <T> bezpecneVolani(volani: suspend () -> T): VysledekSite<T> =
     }
 
 // řádek v Logcatu (tag "Sit") je důkaz pro cvičení 11.2
+// audit 13.1 (bod 8): zprávy výjimek (adresy serverů apod.) se logují jen v debug sestavení
 private fun selhani(duvod: DuvodSelhani, e: Exception): VysledekSite.Chyba {
-    Log.w("Sit", "Volání selhalo: $duvod (${e::class.simpleName}: ${e.message})")
+    if (BuildConfig.DEBUG) {
+        Log.w("Sit", "Volání selhalo: $duvod (${e::class.simpleName}: ${e.message})")
+    }
     return VysledekSite.Chyba(duvod)
 }

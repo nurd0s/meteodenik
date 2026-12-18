@@ -45,6 +45,7 @@ import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.hilt.navigation.compose.hiltViewModel
 import cz.utb.meteodenik.ui.mesta.HistorieSekce
+import cz.utb.meteodenik.ui.mesta.PlanovacSekce
 
 
 @AndroidEntryPoint
@@ -122,6 +123,7 @@ fun SeznamMestObrazovka(
         dolniObsah = {
             Column {
                 HistorieSekce(nazevMesta = "Zlín")
+                PlanovacSekce()
                 PolohaKarta()
             }
         },

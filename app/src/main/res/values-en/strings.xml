@@ -56,4 +56,6 @@
     <string name="historie_nacita">Loading history…</string>
     <string name="historie_chyba">Could not load history. Try again.</string>
     <string name="historie_hodnoty">Weekly temperatures: %1$s °C</string>
+    <string name="planovac_tlacitko">Schedule periodic update</string>
+    <string name="planovac_stav">Task state: %1$s</string>
 </resources>

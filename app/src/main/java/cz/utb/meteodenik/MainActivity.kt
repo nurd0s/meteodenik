@@ -44,6 +44,7 @@ import cz.utb.meteodenik.ui.StavNacitani
 import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.hilt.navigation.compose.hiltViewModel
+import cz.utb.meteodenik.ui.mesta.HistorieSekce
 
 
 @AndroidEntryPoint
@@ -118,7 +119,12 @@ fun SeznamMestObrazovka(
         onSmazatMesto = viewModel::smazatMesto,
         onOtevritDetail = onOtevritDetail,
         onZkusitZnovu = viewModel::nacistPocasi,
-        dolniObsah = { PolohaKarta() },
+        dolniObsah = {
+            Column {
+                HistorieSekce(nazevMesta = "Zlín")
+                PolohaKarta()
+            }
+        },
         modifier = modifier
     )
 }

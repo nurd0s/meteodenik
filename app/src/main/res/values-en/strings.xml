@@ -52,4 +52,8 @@
     <string name="detail_vlhkost">Humidity: %1$d %%</string>
     <string name="detail_vitr">Wind: %1$.1f km/h</string>
     <string name="detail_cas">Measured at %1$s</string>
+    <string name="historie_nacist">Load weekly history</string>
+    <string name="historie_nacita">Loading history…</string>
+    <string name="historie_chyba">Could not load history. Try again.</string>
+    <string name="historie_hodnoty">Weekly temperatures: %1$s °C</string>
 </resources>

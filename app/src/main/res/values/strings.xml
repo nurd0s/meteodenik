@@ -53,4 +53,8 @@
     <string name="detail_vlhkost">Vlhkost: %1$d %%</string>
     <string name="detail_vitr">Vítr: %1$.1f km/h</string>
     <string name="detail_cas">Měřeno v %1$s</string>
+    <string name="historie_nacist">Načíst týdenní historii</string>
+    <string name="historie_nacita">Načítám historii…</string>
+    <string name="historie_chyba">Historii se nepodařilo načíst. Zkuste to znovu.</string>
+    <string name="historie_hodnoty">Teploty za týden: %1$s °C</string>
 </resources>

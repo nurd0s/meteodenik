@@ -31,8 +31,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import cz.utb.meteodenik.data.DuvodSelhani
 import cz.utb.meteodenik.model.Mesto
 import cz.utb.meteodenik.model.MeteoZaznam
@@ -41,11 +41,11 @@ import cz.utb.meteodenik.model.UKAZKOVA_MESTA
 import cz.utb.meteodenik.navigace.MeteoDenikNavHost
 import cz.utb.meteodenik.ui.MestaViewModel
 import cz.utb.meteodenik.ui.StavNacitani
-import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
-import dagger.hilt.android.AndroidEntryPoint
-import androidx.hilt.navigation.compose.hiltViewModel
 import cz.utb.meteodenik.ui.mesta.HistorieSekce
 import cz.utb.meteodenik.ui.mesta.PlanovacSekce
+import cz.utb.meteodenik.ui.mesta.ProviderSekce
+import cz.utb.meteodenik.ui.theme.MeteoDenikTheme
+import dagger.hilt.android.AndroidEntryPoint
 
 
 @AndroidEntryPoint
@@ -124,6 +124,7 @@ fun SeznamMestObrazovka(
             Column {
                 HistorieSekce(nazevMesta = "Zlín")
                 PlanovacSekce()
+                ProviderSekce()
                 PolohaKarta()
             }
         },

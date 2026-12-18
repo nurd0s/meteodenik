@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_nadpis">Reading via ContentResolver</string>
+    <string name="provider_vsechna">All</string>
+    <string name="provider_mesto2">City no. 2</string>
+    <string name="provider_neznama">Unknown</string>
+</resources>

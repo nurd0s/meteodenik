@@ -76,12 +76,21 @@ class MestaProvider : ContentProvider() {
         val hodnoty = requireNotNull(values) { "Chybi hodnoty" }
         val nazev = hodnoty.getAsString(COL_NAZEV)?.trim()
         require(!nazev.isNullOrBlank()) { "Chybi sloupec $COL_NAZEV" }
+        require(nazev.length <= MAX_DELKA_NAZVU) { "Nazev je delsi nez $MAX_DELKA_NAZVU znaku" }
+
+        // audit 13.1 (bod 10): souřadnice musí existovat a mít smysluplný rozsah
+        val sirka = hodnoty.getAsDouble(COL_SIRKA)
+            ?: throw IllegalArgumentException("Chybi sloupec $COL_SIRKA")
+        val delka = hodnoty.getAsDouble(COL_DELKA)
+            ?: throw IllegalArgumentException("Chybi sloupec $COL_DELKA")
+        require(sirka in -90.0..90.0) { "Sirka musi byt v rozsahu -90 az 90" }
+        require(delka in -180.0..180.0) { "Delka musi byt v rozsahu -180 az 180" }
 
         val id = dao.vlozBlokujici(
             MestoEntita(
                 nazev = nazev,
-                sirka = hodnoty.getAsDouble(COL_SIRKA),
-                delka = hodnoty.getAsDouble(COL_DELKA)
+                sirka = sirka,
+                delka = delka
             )
         )
         if (id == -1L) return null // duplicitní název, nic se nevložilo
@@ -144,6 +153,7 @@ class MestaProvider : ContentProvider() {
         const val TYP_SEZNAM = "vnd.android.cursor.dir/vnd.cz.utb.meteodenik.mesto"
         const val TYP_JEDNO = "vnd.android.cursor.item/vnd.cz.utb.meteodenik.mesto"
 
+        private const val MAX_DELKA_NAZVU = 100
         private const val KOD_SEZNAM = 1
         private const val KOD_JEDNO = 2
     }

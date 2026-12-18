@@ -1,5 +1,6 @@
 package cz.utb.meteodenik.data
 
+import android.util.Log
 import cz.utb.meteodenik.BuildConfig
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,6 +15,14 @@ object Sit {
 
     private const val ZAKLADNI_URL = "https://api.open-meteo.com/"
 
+    init {
+        // 13.2: cvičný klíč z BuildConfig; Open-Meteo klíč nevyžaduje, proto se neposílá
+        // a nikdy se nezapisuje do logu, jen jestli je nastaven
+        if (BuildConfig.DEBUG) {
+            Log.d("Konfigurace", "Cvicny klic je nastaven: ${BuildConfig.METEO_API_KLIC.isNotBlank()}")
+        }
+    }
+
     // ignoreUnknownKeys: pole z JSONu, která nemáme v DTO, se přeskočí
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -21,16 +30,6 @@ object Sit {
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(10, TimeUnit.SECONDS)
         .apply {
-            // 13.2: cvičný klíč z BuildConfig (Open-Meteo ho nevyžaduje, hlavička se ignoruje)
-            if (BuildConfig.METEO_API_KLIC.isNotBlank()) {
-                addInterceptor { retez ->
-                    retez.proceed(
-                        retez.request().newBuilder()
-                            .header("X-Api-Key", BuildConfig.METEO_API_KLIC)
-                            .build()
-                    )
-                }
-            }
             // log požadavků jen v debug sestavení (uvidíš ho v Logcatu)
             if (BuildConfig.DEBUG) {
                 addInterceptor(

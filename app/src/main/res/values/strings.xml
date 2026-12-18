@@ -59,4 +59,7 @@
     <string name="historie_hodnoty">Teploty za týden: %1$s °C</string>
     <string name="planovac_tlacitko">Naplánovat pravidelnou aktualizaci</string>
     <string name="planovac_stav">Stav úlohy: %1$s</string>
+    <string name="export_sdilet_popis">Sdílet seznam měst jako CSV</string>
+    <string name="export_sdilet_nadpis">Sdílet seznam měst</string>
+    <string name="export_chyba">Export se nepodařil.</string>
 </resources>

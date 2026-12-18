@@ -58,4 +58,7 @@
     <string name="historie_hodnoty">Weekly temperatures: %1$s °C</string>
     <string name="planovac_tlacitko">Schedule periodic update</string>
     <string name="planovac_stav">Task state: %1$s</string>
+    <string name="export_sdilet_popis">Share city list as CSV</string>
+    <string name="export_sdilet_nadpis">Share city list</string>
+    <string name="export_chyba">Export failed.</string>
 </resources>
